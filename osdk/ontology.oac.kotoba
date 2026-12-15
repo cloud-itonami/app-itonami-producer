@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-producer
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiproducerregistry.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-producer")
+  (:iri-base "https://itonami.cloud/ns/itonami-producer-registry#")
+
+  (class :itonami-producer-registry/ProducerProjectRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-producer-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-producer-registry/entityId)
+    (:required [:itonami-producer-registry/entityId :itonami-producer-registry/projectName :itonami-producer-registry/status :itonami-producer-registry/isicRev5Code :itonami-producer-registry/domainSlug :itonami-producer-registry/lastMeasuredAt :itonami-producer-registry/isRunnable])
+    (:invariant "A ProducerProjectRecord must carry a non-null isicRev5Code and a valid status enum value.")
+    (:meaning "governed-artifact"))
+
+  (class :itonami-producer-registry/OrphanedUiFragment
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-producer-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-producer-registry/entityId)
+    (:required [:itonami-producer-registry/entityId :itonami-producer-registry/filePath :itonami-producer-registry/byteSize :itonami-producer-registry/language :itonami-producer-registry/isOrphaned :itonami-producer-registry/lastVerifiedAt])
+    (:invariant "An OrphanedUiFragment with isOrphaned=true must have no build manifest link to any ProducerProjectRecord.")
+    (:meaning "orphaned-source"))
+
+  (class :itonami-producer-registry/GovernanceArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-producer-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-producer-registry/entityId)
+    (:required [:itonami-producer-registry/entityId :itonami-producer-registry/artifactPath :itonami-producer-registry/artifactType :itonami-producer-registry/byteSize :itonami-producer-registry/isComplete :itonami-producer-registry/missingReferences])
+    (:invariant "A GovernanceArtifact with isComplete=false must have a non-empty missingReferences string.")
+    (:meaning "governance-document"))
+
+  (class :itonami-producer-registry/VerificationClaim
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-producer-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-producer-registry/entityId)
+    (:required [:itonami-producer-registry/entityId :itonami-producer-registry/claimText :itonami-producer-registry/measuredAt :itonami-producer-registry/isVerified :itonami-producer-registry/verificationScript])
+    (:invariant "A VerificationClaim with isVerified=true must have a measuredAt timestamp within the last 30 days.")
+    (:meaning "measured-assertion"))
+
+  (class :itonami-producer-registry/MigrationPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-producer-registry/DomainGovernedArtifact])
+    (:primary-key :itonami-producer-registry/entityId)
+    (:required [:itonami-producer-registry/entityId :itonami-producer-registry/planPath :itonami-producer-registry/byteSize :itonami-producer-registry/implementedComponents :itonami-producer-registry/hasPhantomComponents])
+    (:invariant "A MigrationPlan with hasPhantomComponents=true must list at least one component in implementedComponents that has no corresponding OrphanedU")
+    (:meaning "migration-tracker"))
+
+  (relation :itonami-producer-registry/containsUiFragment
+    (:from :itonami-producer-registry/ProducerProjectRecord)
+    (:to :itonami-producer-registry/OrphanedUiFragment)
+    (:foreign-key :itonami-producer-registry/entityId))
+
+  (relation :itonami-producer-registry/governedByArtifact
+    (:from :itonami-producer-registry/ProducerProjectRecord)
+    (:to :itonami-producer-registry/GovernanceArtifact)
+    (:foreign-key :itonami-producer-registry/entityId))
+
+  (relation :itonami-producer-registry/verifiedByClaim
+    (:from :itonami-producer-registry/GovernanceArtifact)
+    (:to :itonami-producer-registry/VerificationClaim)
+    (:foreign-key :itonami-producer-registry/entityId))
+
+  (relation :itonami-producer-registry/referencesMigrationPlan
+    (:from :itonami-producer-registry/ProducerProjectRecord)
+    (:to :itonami-producer-registry/MigrationPlan)
+    (:foreign-key :itonami-producer-registry/entityId))
+
+  (relation :itonami-producer-registry/orphanedFragmentInPlan
+    (:from :itonami-producer-registry/MigrationPlan)
+    (:to :itonami-producer-registry/OrphanedUiFragment)
+    (:foreign-key :itonami-producer-registry/entityId))
+
+  (action :itonami-producer-registry/register-producer-project
+    (:target :itonami-producer-registry/ProducerProjectRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new producer project record with ISIC classification and initial status."))
+
+  (action :itonami-producer-registry/flag-orphaned-fragment
+    (:target :itonami-producer-registry/OrphanedUiFragment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a UI fragment as orphaned when no build manifest exists in the repository."))
+
+  (action :itonami-producer-registry/verify-claim
+    (:target :itonami-producer-registry/VerificationClaim)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the verification script and updates the claim's verified status."))
+
+  (action :itonami-producer-registry/record-migration-gap
+    (:target :itonami-producer-registry/MigrationPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a component listed as implemented in the migration plan but absent from the repository."))
+
+  (action :itonami-producer-registry/audit-governance-artifact
+    (:target :itonami-producer-registry/GovernanceArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Checks a governance artifact for completeness and flags missing referenced files."))
+
+)
