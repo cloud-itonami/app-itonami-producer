@@ -2,8 +2,11 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { OrphanedUiFragment } from './OrphanedUiFragment.js';
-import type { GovernanceArtifact } from './GovernanceArtifact.js';
 import type { MigrationPlan } from './MigrationPlan.js';
+import type { VerificationClaim } from './VerificationClaim.js';
+import type { GovernanceArtifact } from './GovernanceArtifact.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +22,39 @@ import type {
 
 export namespace ProducerProjectRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'domainSlug'
+    | 'description'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isicRev5Code'
-    | 'isRunnable'
-    | 'lastMeasuredAt'
+    | 'ontologyVerificationState'
     | 'projectName'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'status'
+    | 'survivalIndicatorValue'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governanceArtifacts: GovernanceArtifact.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governingArtifact: $SingleLinkAccessor<GovernanceArtifact>;
     readonly migrationPlans: MigrationPlan.ObjectSet;
-    readonly uiFragments: OrphanedUiFragment.ObjectSet;
+    readonly orphanedFragments: OrphanedUiFragment.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly validatingClaim: $SingleLinkAccessor<VerificationClaim>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +64,9 @@ export namespace ProducerProjectRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DomainSlug'
+     *   display name: 'Description'
      */
-    readonly domainSlug: $PropType['string'] | undefined;
+    readonly description: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,15 +100,9 @@ export namespace ProducerProjectRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsRunnable'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isRunnable: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastMeasuredAt'
-     */
-    readonly lastMeasuredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,9 +112,27 @@ export namespace ProducerProjectRecord {
     /**
      *   property status: active
      *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Status'
      */
     readonly status: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SurvivalIndicatorValue'
+     */
+    readonly survivalIndicatorValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +175,7 @@ export interface ProducerProjectRecord extends $ObjectTypeDefinition {
     strictProps: ProducerProjectRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProducerProjectRecord';
-    description: 'Top-level project record extracted from the etzhayyim monorepo, representing the app-itonami-producer repository as a governed artifact.';
+    description: 'Top-level project record extracted from the etzhayyim monorepo, carrying ISIC classification, status, and survival indicators.';
     displayName: 'Producer Project Record';
     icon: {
       type: 'blueprint';
@@ -157,20 +184,29 @@ export interface ProducerProjectRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governanceArtifacts: $ObjectMetadata.Link<GovernanceArtifact, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governingArtifact: $ObjectMetadata.Link<GovernanceArtifact, false>;
       migrationPlans: $ObjectMetadata.Link<MigrationPlan, true>;
-      uiFragments: $ObjectMetadata.Link<OrphanedUiFragment, true>;
+      orphanedFragments: $ObjectMetadata.Link<OrphanedUiFragment, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      validatingClaim: $ObjectMetadata.Link<VerificationClaim, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,9 +216,9 @@ export interface ProducerProjectRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DomainSlug'
+       *   display name: 'Description'
        */
-      domainSlug: $PropertyDef<'string', 'nullable', 'single'>;
+      description: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,15 +252,9 @@ export interface ProducerProjectRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRunnable'
+       *   display name: 'OntologyVerificationState'
        */
-      isRunnable: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastMeasuredAt'
-       */
-      lastMeasuredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,9 +264,27 @@ export interface ProducerProjectRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Status'
        */
       status: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SurvivalIndicatorValue'
+       */
+      survivalIndicatorValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

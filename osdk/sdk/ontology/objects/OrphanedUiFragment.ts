@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ProducerProjectRecord } from './ProducerProjectRecord.js';
-import type { MigrationPlan } from './MigrationPlan.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +18,22 @@ import type {
 export namespace OrphanedUiFragment {
   export type PropertyKeys =
     | 'byteSize'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'filePath'
+    | 'flaggedAt'
     | 'governanceStatus'
     | 'isOrphaned'
-    | 'language'
-    | 'lastVerifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly parentProject: $SingleLinkAccessor<ProducerProjectRecord>;
-    readonly referencingPlan: $SingleLinkAccessor<MigrationPlan>;
   }
 
   export interface Props {
@@ -43,6 +43,12 @@ export namespace OrphanedUiFragment {
      *   display name: 'ByteSize'
      */
     readonly byteSize: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,6 +82,12 @@ export namespace OrphanedUiFragment {
     /**
      *   property status: active
      *
+     *   display name: 'FlaggedAt'
+     */
+    readonly flaggedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -88,15 +100,15 @@ export namespace OrphanedUiFragment {
     /**
      *   property status: active
      *
-     *   display name: 'Language'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly language: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +151,7 @@ export interface OrphanedUiFragment extends $ObjectTypeDefinition {
     strictProps: OrphanedUiFragment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OrphanedUiFragment';
-    description: 'A tracked UI source file within the producer repository that lacks a build manifest and cannot be resolved or compiled.';
+    description: 'A SvelteKit UI fragment that exists in the repository but has no build manifest and cannot be resolved or compiled.';
     displayName: 'Orphaned UI Fragment';
     icon: {
       type: 'blueprint';
@@ -148,14 +160,13 @@ export interface OrphanedUiFragment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parentProject: $ObjectMetadata.Link<ProducerProjectRecord, false>;
-      referencingPlan: $ObjectMetadata.Link<MigrationPlan, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,6 +178,12 @@ export interface OrphanedUiFragment extends $ObjectTypeDefinition {
        *   display name: 'ByteSize'
        */
       byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,6 +217,12 @@ export interface OrphanedUiFragment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FlaggedAt'
+       */
+      flaggedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -212,15 +235,15 @@ export interface OrphanedUiFragment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Language'
+       *   display name: 'OntologyVerificationState'
        */
-      language: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

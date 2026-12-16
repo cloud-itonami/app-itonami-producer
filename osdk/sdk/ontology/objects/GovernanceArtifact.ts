@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ProducerProjectRecord } from './ProducerProjectRecord.js';
-import type { VerificationClaim } from './VerificationClaim.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,20 +19,20 @@ export namespace GovernanceArtifact {
   export type PropertyKeys =
     | 'artifactPath'
     | 'artifactType'
-    | 'byteSize'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isComplete'
-    | 'missingReferences'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedProject: $SingleLinkAccessor<ProducerProjectRecord>;
-    readonly verificationClaims: VerificationClaim.ObjectSet;
+    readonly governedArtifacts: ProducerProjectRecord.ObjectSet;
   }
 
   export interface Props {
@@ -52,9 +51,9 @@ export namespace GovernanceArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'ByteSize'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly byteSize: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +87,21 @@ export namespace GovernanceArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsComplete'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isComplete: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MissingReferences'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly missingReferences: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +144,7 @@ export interface GovernanceArtifact extends $ObjectTypeDefinition {
     strictProps: GovernanceArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GovernanceArtifact';
-    description: 'A governance or documentation artifact such as NOTICE, blueprint, ADR, or migration plan that governs the producer project.';
+    description: 'A governance artifact such as an ADR, NOTICE file, or blueprint that constrains the producer domain.';
     displayName: 'Governance Artifact';
     icon: {
       type: 'blueprint';
@@ -148,14 +153,13 @@ export interface GovernanceArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedProject: $ObjectMetadata.Link<ProducerProjectRecord, false>;
-      verificationClaims: $ObjectMetadata.Link<VerificationClaim, true>;
+      governedArtifacts: $ObjectMetadata.Link<ProducerProjectRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -176,9 +180,9 @@ export interface GovernanceArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ByteSize'
+       *   display name: 'CanonicalTargetId'
        */
-      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +216,21 @@ export interface GovernanceArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsComplete'
+       *   display name: 'OntologyVerificationState'
        */
-      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MissingReferences'
+       *   display name: 'RepositoryAnchorId'
        */
-      missingReferences: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
