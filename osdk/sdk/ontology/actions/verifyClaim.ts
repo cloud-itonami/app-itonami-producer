@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyClaim {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     claimText: {
       displayName: 'ClaimText';
       multiplicity: false;
@@ -53,11 +59,17 @@ export namespace verifyClaim {
       nullable: false;
       type: 'boolean';
     };
-    measuredAt: {
-      displayName: 'MeasuredAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,18 +83,20 @@ export namespace verifyClaim {
       nullable: false;
       type: 'string';
     };
-    verificationScript: {
-      displayName: 'VerificationScript';
+    verifiedAt: {
+      displayName: 'VerifiedAt';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
+      nullable: false;
+      type: 'timestamp';
     };
   };
 
   /**
-   * Runs the verification script and updates the claim's verified status.
+   * Runs verify-docs-claims.cljk to re-measure and validate a documentation claim.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly claimText: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -97,19 +111,21 @@ export namespace verifyClaim {
 
     readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly measuredAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly verificationScript?: ActionParam.PrimitiveType<'string'> | null;
+    readonly verifiedAt: ActionParam.PrimitiveType<'timestamp'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the verification script and updates the claim's verified status.
+     * Runs verify-docs-claims.cljk to re-measure and validate a documentation claim.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyClaim.Params,
@@ -124,12 +140,13 @@ export namespace verifyClaim {
 }
 
 /**
- * Runs the verification script and updates the claim's verified status.
+ * Runs verify-docs-claims.cljk to re-measure and validate a documentation claim.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} claimText
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -137,15 +154,16 @@ export namespace verifyClaim {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isVerified
- * @param {ActionParam.PrimitiveType<"timestamp">} measuredAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [verificationScript]
+ * @param {ActionParam.PrimitiveType<"timestamp">} verifiedAt
  */
 export interface verifyClaim extends ActionDefinition<verifyClaim.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyClaim';
-    description: "Runs the verification script and updates the claim's verified status.";
+    description: 'Runs verify-docs-claims.cljk to re-measure and validate a documentation claim.';
     displayName: 'Verify Claim';
     modifiedEntities: {
       VerificationClaim: {

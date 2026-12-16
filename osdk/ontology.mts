@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-producer under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objProducerProjectRecord = defineObject({
   apiName: "ProducerProjectRecord",
   displayName: "Producer Project Record",
   pluralDisplayName: "Producer Project Records",
-  description: "Top-level project record extracted from the etzhayyim monorepo, representing the app-itonami-producer repository as a governed artifact.",
+  description: "Top-level project record extracted from the etzhayyim monorepo, carrying ISIC classification, status, and survival indicators.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     projectName: str(),
-    status: str(),
     isicRev5Code: str(),
-    domainSlug: str(),
-    lastMeasuredAt: ts(),
-    isRunnable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    status: str(),
+    description: str(),
+    survivalIndicatorValue: dbl(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,7 +156,7 @@ export const objOrphanedUiFragment = defineObject({
   apiName: "OrphanedUiFragment",
   displayName: "Orphaned UI Fragment",
   pluralDisplayName: "Orphaned UI Fragments",
-  description: "A tracked UI source file within the producer repository that lacks a build manifest and cannot be resolved or compiled.",
+  description: "A SvelteKit UI fragment that exists in the repository but has no build manifest and cannot be resolved or compiled.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -117,60 +164,15 @@ export const objOrphanedUiFragment = defineObject({
     entityId: str(),
     filePath: str(),
     byteSize: int(),
-    language: str(),
     isOrphaned: bool(),
-    lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGovernanceArtifact = defineObject({
-  apiName: "GovernanceArtifact",
-  displayName: "Governance Artifact",
-  pluralDisplayName: "Governance Artifacts",
-  description: "A governance or documentation artifact such as NOTICE, blueprint, ADR, or migration plan that governs the producer project.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    artifactPath: str(),
-    artifactType: str(),
-    byteSize: int(),
-    isComplete: bool(),
-    missingReferences: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objVerificationClaim = defineObject({
-  apiName: "VerificationClaim",
-  displayName: "Verification Claim",
-  pluralDisplayName: "Verification Claims",
-  description: "A measured claim about the repository state, verified by the docs/verify-docs-claims.cljk script.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    claimText: str(),
-    measuredAt: ts(),
-    isVerified: bool(),
-    verificationScript: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    flaggedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,33 +182,112 @@ export const objMigrationPlan = defineObject({
   apiName: "MigrationPlan",
   displayName: "Migration Plan",
   pluralDisplayName: "Migration Plans",
-  description: "A migration plan artifact (e.g. appview/README.md) that tracks component implementation status across repositories.",
+  description: "A migration plan document (e.g. appview/README.md) listing components and their implementation status.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    planPath: str(),
-    byteSize: int(),
+    planTitle: str(),
     implementedComponents: str(),
-    hasPhantomComponents: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    gapCount: int(),
+    lastReviewedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkContainsUiFragment = defineLink({
-  apiName: "containsUiFragment",
+export const objVerificationClaim = defineObject({
+  apiName: "VerificationClaim",
+  displayName: "Verification Claim",
+  pluralDisplayName: "Verification Claims",
+  description: "A claim about repository state (file sizes, tool versions) that is re-measured by verify-docs-claims.cljk.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    claimText: str(),
+    verifiedAt: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objGovernanceArtifact = defineObject({
+  apiName: "GovernanceArtifact",
+  displayName: "Governance Artifact",
+  pluralDisplayName: "Governance Artifacts",
+  description: "A governance artifact such as an ADR, NOTICE file, or blueprint that constrains the producer domain.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    artifactType: str(),
+    artifactPath: str(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMigrationGap = defineObject({
+  apiName: "MigrationGap",
+  displayName: "Migration Gap",
+  pluralDisplayName: "Migration Gaps",
+  description: "An inherited gap recorded during migration from the etzhayyim monorepo.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    gapDescription: str(),
+    severity: str(),
+    isResolved: bool(),
+    recordedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkContainsOrphanedFragment = defineLink({
+  apiName: "containsOrphanedFragment",
   one: {
     object: objProducerProjectRecord,
     metadata: {
-      apiName: "uiFragments",
-      displayName: "uiFragments",
-      pluralDisplayName: "uiFragments",
+      apiName: "orphanedFragments",
+      displayName: "orphanedFragments",
+      pluralDisplayName: "orphanedFragments",
       visibility: "NORMAL",
     },
   },
@@ -216,52 +297,6 @@ export const linkContainsUiFragment = defineLink({
       apiName: "parentProject",
       displayName: "parentProject",
       pluralDisplayName: "parentProject",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkGovernedByArtifact = defineLink({
-  apiName: "governedByArtifact",
-  one: {
-    object: objProducerProjectRecord,
-    metadata: {
-      apiName: "governanceArtifacts",
-      displayName: "governanceArtifacts",
-      pluralDisplayName: "governanceArtifacts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objGovernanceArtifact,
-    metadata: {
-      apiName: "governedProject",
-      displayName: "governedProject",
-      pluralDisplayName: "governedProject",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkVerifiedByClaim = defineLink({
-  apiName: "verifiedByClaim",
-  one: {
-    object: objGovernanceArtifact,
-    metadata: {
-      apiName: "verificationClaims",
-      displayName: "verificationClaims",
-      pluralDisplayName: "verificationClaims",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objVerificationClaim,
-    metadata: {
-      apiName: "verifiedArtifact",
-      displayName: "verifiedArtifact",
-      pluralDisplayName: "verifiedArtifact",
       visibility: "NORMAL",
     },
   },
@@ -291,27 +326,119 @@ export const linkReferencesMigrationPlan = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOrphanedFragmentInPlan = defineLink({
-  apiName: "orphanedFragmentInPlan",
+export const linkValidatesClaim = defineLink({
+  apiName: "validatesClaim",
   one: {
-    object: objMigrationPlan,
+    object: objVerificationClaim,
     metadata: {
-      apiName: "orphanedFragments",
-      displayName: "orphanedFragments",
-      pluralDisplayName: "orphanedFragments",
+      apiName: "validatedClaims",
+      displayName: "validatedClaims",
+      pluralDisplayName: "validatedClaims",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOrphanedUiFragment,
+    object: objProducerProjectRecord,
     metadata: {
-      apiName: "referencingPlan",
-      displayName: "referencingPlan",
-      pluralDisplayName: "referencingPlan",
+      apiName: "validatingClaim",
+      displayName: "validatingClaim",
+      pluralDisplayName: "validatingClaim",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkGovernsArtifact = defineLink({
+  apiName: "governsArtifact",
+  one: {
+    object: objGovernanceArtifact,
+    metadata: {
+      apiName: "governedArtifacts",
+      displayName: "governedArtifacts",
+      pluralDisplayName: "governedArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProducerProjectRecord,
+    metadata: {
+      apiName: "governingArtifact",
+      displayName: "governingArtifact",
+      pluralDisplayName: "governingArtifact",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkIdentifiesGap = defineLink({
+  apiName: "identifiesGap",
+  one: {
+    object: objMigrationPlan,
+    metadata: {
+      apiName: "identifiedGaps",
+      displayName: "identifiedGaps",
+      pluralDisplayName: "identifiedGaps",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMigrationGap,
+    metadata: {
+      apiName: "identifyingPlan",
+      displayName: "identifyingPlan",
+      pluralDisplayName: "identifyingPlan",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "producerGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "producerGovernanceGovernedRecords",
+      displayName: "producerGovernanceGovernedRecords",
+      pluralDisplayName: "producerGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProducerProjectRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "producerGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "producerGovernanceDomainItems",
+      displayName: "producerGovernanceDomainItems",
+      pluralDisplayName: "producerGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProducerProjectRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterProducerProject = defineCreateObjectAction({
@@ -323,8 +450,8 @@ export const actionRegisterProducerProject = defineCreateObjectAction({
   parameterConfiguration: {
     entityId: reqStr(),
     projectName: reqStr(),
-    status: reqStr(),
     isicRev5Code: reqStr(),
+    status: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -337,13 +464,32 @@ export const actionFlagOrphanedFragment = defineCreateObjectAction({
   objectType: objOrphanedUiFragment,
   apiName: "flag-orphaned-fragment",
   displayName: "Flag Orphaned Fragment",
-  description: "Marks a UI fragment as orphaned when no build manifest exists in the repository.",
+  description: "Marks a UI fragment as orphaned when no build manifest exists.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     filePath: reqStr(),
     byteSize: reqInt(),
-    language: reqStr(),
+    isOrphaned: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordMigrationGap = defineCreateObjectAction({
+  objectType: objMigrationGap,
+  apiName: "record-migration-gap",
+  displayName: "Record Migration Gap",
+  description: "Records an inherited gap identified during monorepo migration.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    gapDescription: reqStr(),
+    severity: reqStr(),
+    isResolved: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -356,32 +502,13 @@ export const actionVerifyClaim = defineCreateObjectAction({
   objectType: objVerificationClaim,
   apiName: "verify-claim",
   displayName: "Verify Claim",
-  description: "Runs the verification script and updates the claim's verified status.",
+  description: "Runs verify-docs-claims.cljk to re-measure and validate a documentation claim.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     claimText: reqStr(),
-    measuredAt: reqTs(),
+    verifiedAt: reqTs(),
     isVerified: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordMigrationGap = defineCreateObjectAction({
-  objectType: objMigrationPlan,
-  apiName: "record-migration-gap",
-  displayName: "Record Migration Gap",
-  description: "Records a component listed as implemented in the migration plan but absent from the repository.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    planPath: reqStr(),
-    byteSize: reqInt(),
-    implementedComponents: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -394,13 +521,13 @@ export const actionAuditGovernanceArtifact = defineCreateObjectAction({
   objectType: objGovernanceArtifact,
   apiName: "audit-governance-artifact",
   displayName: "Audit Governance Artifact",
-  description: "Checks a governance artifact for completeness and flags missing referenced files.",
+  description: "Audits a governance artifact for compliance with egress and charter policies.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactPath: reqStr(),
     artifactType: reqStr(),
-    byteSize: reqInt(),
+    artifactPath: reqStr(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

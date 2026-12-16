@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ProducerProjectRecord } from './ProducerProjectRecord.js';
-import type { OrphanedUiFragment } from './OrphanedUiFragment.js';
+import type { MigrationGap } from './MigrationGap.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +18,23 @@ import type {
 
 export namespace MigrationPlan {
   export type PropertyKeys =
-    | 'byteSize'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'gapCount'
     | 'governanceStatus'
-    | 'hasPhantomComponents'
     | 'implementedComponents'
-    | 'planPath'
+    | 'lastReviewedAt'
+    | 'ontologyVerificationState'
+    | 'planTitle'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly orphanedFragments: OrphanedUiFragment.ObjectSet;
+    readonly identifiedGaps: MigrationGap.ObjectSet;
     readonly referencingProject: $SingleLinkAccessor<ProducerProjectRecord>;
   }
 
@@ -39,9 +42,9 @@ export namespace MigrationPlan {
     /**
      *   property status: active
      *
-     *   display name: 'ByteSize'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly byteSize: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,15 +72,15 @@ export namespace MigrationPlan {
     /**
      *   property status: active
      *
-     *   display name: 'GovernanceStatus'
+     *   display name: 'GapCount'
      */
-    readonly governanceStatus: $PropType['string'] | undefined;
+    readonly gapCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasPhantomComponents'
+     *   display name: 'GovernanceStatus'
      */
-    readonly hasPhantomComponents: $PropType['boolean'] | undefined;
+    readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +90,27 @@ export namespace MigrationPlan {
     /**
      *   property status: active
      *
-     *   display name: 'PlanPath'
+     *   display name: 'LastReviewedAt'
      */
-    readonly planPath: $PropType['string'] | undefined;
+    readonly lastReviewedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PlanTitle'
+     */
+    readonly planTitle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +153,7 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
     strictProps: MigrationPlan.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationPlan';
-    description: 'A migration plan artifact (e.g. appview/README.md) that tracks component implementation status across repositories.';
+    description: 'A migration plan document (e.g. appview/README.md) listing components and their implementation status.';
     displayName: 'Migration Plan';
     icon: {
       type: 'blueprint';
@@ -141,13 +162,13 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      orphanedFragments: $ObjectMetadata.Link<OrphanedUiFragment, true>;
+      identifiedGaps: $ObjectMetadata.Link<MigrationGap, true>;
       referencingProject: $ObjectMetadata.Link<ProducerProjectRecord, false>;
     };
     pluralDisplayName: '';
@@ -157,9 +178,9 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ByteSize'
+       *   display name: 'CanonicalTargetId'
        */
-      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,15 +208,15 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernanceStatus'
+       *   display name: 'GapCount'
        */
-      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      gapCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasPhantomComponents'
+       *   display name: 'GovernanceStatus'
        */
-      hasPhantomComponents: $PropertyDef<'boolean', 'nullable', 'single'>;
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +226,27 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PlanPath'
+       *   display name: 'LastReviewedAt'
        */
-      planPath: $PropertyDef<'string', 'nullable', 'single'>;
+      lastReviewedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PlanTitle'
+       */
+      planTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

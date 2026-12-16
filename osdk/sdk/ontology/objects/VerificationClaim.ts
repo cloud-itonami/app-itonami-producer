@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GovernanceArtifact } from './GovernanceArtifact.js';
+import type { ProducerProjectRecord } from './ProducerProjectRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,6 +17,7 @@ import type {
 
 export namespace VerificationClaim {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'claimText'
     | 'createdAt'
     | 'egressPermitted'
@@ -24,16 +25,23 @@ export namespace VerificationClaim {
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
-    | 'measuredAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationScript';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly verifiedArtifact: $SingleLinkAccessor<GovernanceArtifact>;
+    readonly validatedClaims: ProducerProjectRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +87,15 @@ export namespace VerificationClaim {
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measuredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,9 +111,9 @@ export namespace VerificationClaim {
     /**
      *   property status: active
      *
-     *   display name: 'VerificationScript'
+     *   display name: 'VerifiedAt'
      */
-    readonly verificationScript: $PropType['string'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +144,7 @@ export interface VerificationClaim extends $ObjectTypeDefinition {
     strictProps: VerificationClaim.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VerificationClaim';
-    description: 'A measured claim about the repository state, verified by the docs/verify-docs-claims.cljk script.';
+    description: 'A claim about repository state (file sizes, tool versions) that is re-measured by verify-docs-claims.cljk.';
     displayName: 'Verification Claim';
     icon: {
       type: 'blueprint';
@@ -139,18 +153,24 @@ export interface VerificationClaim extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      verifiedArtifact: $ObjectMetadata.Link<GovernanceArtifact, false>;
+      validatedClaims: $ObjectMetadata.Link<ProducerProjectRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +216,15 @@ export interface VerificationClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      measuredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -214,9 +240,9 @@ export interface VerificationClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerificationScript'
+       *   display name: 'VerifiedAt'
        */
-      verificationScript: $PropertyDef<'string', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.VerificationClaim';
     status: 'ACTIVE';

@@ -23,11 +23,11 @@ export namespace auditGovernanceArtifact {
       nullable: false;
       type: 'string';
     };
-    byteSize: {
-      displayName: 'ByteSize';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,16 +59,22 @@ export namespace auditGovernanceArtifact {
       nullable: false;
       type: 'string';
     };
-    isComplete: {
-      displayName: 'IsComplete';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    missingReferences: {
-      displayName: 'MissingReferences';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,14 +92,14 @@ export namespace auditGovernanceArtifact {
   };
 
   /**
-   * Checks a governance artifact for completeness and flags missing referenced files.
+   * Audits a governance artifact for compliance with egress and charter policies.
    */
   export interface Params {
     readonly artifactPath: ActionParam.PrimitiveType<'string'>;
 
     readonly artifactType: ActionParam.PrimitiveType<'string'>;
 
-    readonly byteSize: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +111,11 @@ export namespace auditGovernanceArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isComplete?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly missingReferences?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace auditGovernanceArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Checks a governance artifact for completeness and flags missing referenced files.
+     * Audits a governance artifact for compliance with egress and charter policies.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: auditGovernanceArtifact.Params,
@@ -132,7 +140,7 @@ export namespace auditGovernanceArtifact {
 }
 
 /**
- * Checks a governance artifact for completeness and flags missing referenced files.
+ * Audits a governance artifact for compliance with egress and charter policies.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
@@ -140,21 +148,22 @@ export namespace auditGovernanceArtifact {
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} artifactPath
  * @param {ActionParam.PrimitiveType<"string">} artifactType
- * @param {ActionParam.PrimitiveType<"integer">} byteSize
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isComplete]
- * @param {ActionParam.PrimitiveType<"string">} [missingReferences]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface auditGovernanceArtifact extends ActionDefinition<auditGovernanceArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'auditGovernanceArtifact';
-    description: 'Checks a governance artifact for completeness and flags missing referenced files.';
+    description: 'Audits a governance artifact for compliance with egress and charter policies.';
     displayName: 'Audit Governance Artifact';
     modifiedEntities: {
       GovernanceArtifact: {
